@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Macroeconomics MCQ Quiz</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #16a34a;
+            --error: #dc2626;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 100px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            border-radius: 0 0 24px 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            background: #cbd5e1;
+            padding: 12px 20px;
+            margin: 40px 0 20px 0;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-left: 6px solid #1e3a8a;
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .q-num {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .options-list {
+            list-style: none;
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .option-label:hover:not(.disabled) {
+            border-color: var(--primary);
+            background-color: #f1f5f9;
+        }
+
+        .option-label input {
+            margin-right: 15px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Result States */
+        .option-label.correct {
+            background-color: #f0fdf4 !important;
+            border-color: var(--success) !important;
+            color: #166534;
+        }
+
+        .option-label.wrong {
+            background-color: #fef2f2 !important;
+            border-color: var(--error) !important;
+            color: #991b1b;
+        }
+
+        .option-label.disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none;
+            font-size: 0.95rem;
+        }
+
+        .feedback.show { display: block; }
+        .feedback.correct-bg { background: #dcfce7; color: #166534; }
+        .feedback.wrong-bg { background: #fee2e2; color: #991b1b; }
+
+        /* Sticky Stats Bar */
+        .stats-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 15px 0;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .stats-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .progress-box {
+            flex-grow: 1;
+            margin: 0 20px;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .score-pill {
+            background: var(--primary);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .count-text {
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 0.9rem;
+            min-width: 100px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <h1>Macroeconomics Quiz</h1>
+        <p>Master aggregate economy, national income, and more</p>
+    </div>
+</header>
+
+<div class="container" id="quiz-mount">
+    <!-- Quiz sections and cards will be rendered here -->
+</div>
+
+<div class="stats-bar">
+    <div class="stats-container">
+        <div class="score-pill">Score: <span id="score">0</span></div>
+        <div class="progress-box">
+            <div id="progress-fill"></div>
+        </div>
+        <div class="count-text"><span id="completed">0</span> / 145</div>
+    </div>
+</div>
+
+<script>
+    // Data extracted from the provided Markdown
+    const quizData = [
+        // PART 1
+        { section: "Part 1: Introduction to Macroeconomics", q: "Macroeconomics is primarily concerned with:", o: ["Individual consumer behavior", "Aggregate economic phenomena", "Single firm production", "Market structure of industries"], a: 1 },
+        { q: "Which of the following is a macroeconomic issue?", o: ["The price of rice in a local market", "National unemployment rate", "A single company's profit", "Individual wage negotiations"], a: 1 },
+        { q: "The circular flow model demonstrates:", o: ["One-way flow of money", "Independent sector operations", "Continuous flow of income, goods, and services", "Government control only"], a: 2 },
+        { q: "In a two-sector economy, the national income equation is:", o: ["Y = C + I + G", "Y = C", "Y = C + I + G + (X-M)", "Y = C + S"], a: 1 },
+        { q: "Which sector provides factors of production?", o: ["Government sector", "Business sector", "Household sector", "Foreign sector"], a: 2 },
+        { q: "In the circular flow, households receive income in the form of:", o: ["Taxes only", "Wages, rent, interest, and profits", "Government subsidies only", "Export earnings"], a: 1 },
+        { q: "The business sector's main function is to:", o: ["Collect taxes", "Provide public goods", "Produce goods and services", "Import foreign goods"], a: 2 },
+        { q: "When households save, this represents a:", o: ["Injection into the economy", "Leakage from the circular flow", "Government expenditure", "Export"], a: 1 },
+        { q: "Investment in the circular flow is considered:", o: ["A leakage", "An injection", "Neither leakage nor injection", "A tax"], a: 1 },
+        { q: "In a three-sector economy, the formula is:", o: ["Y = C", "Y = C + I", "Y = C + I + G", "Y = C + I + G + (X-M)"], a: 2 },
+        { q: "The foreign sector includes:", o: ["Only exports", "Only imports", "Exports, imports, and foreign investment", "Domestic production only"], a: 2 },
+        { q: "According to Keynesian theory, in equilibrium:", o: ["S > I", "S < I", "S = I", "S + I = 0"], a: 2 },
+        { q: "Government spending (G) is an example of:", o: ["Leakage", "Injection", "Savings", "Import"], a: 1 },
+        { q: "Taxes represent a:", o: ["Injection into the economy", "Leakage from the circular flow", "Investment", "Export"], a: 1 },
+        { q: "In an open economy, net exports equal:", o: ["X + M", "X - M", "M - X", "X × M"], a: 1 },
+        { q: "The main economic agents in macroeconomics are:", o: ["Only households", "Households, firms, government, and foreign sector", "Only firms", "Government only"], a: 1 },
+        { q: "Economic growth means:", o: ["Decrease in GDP", "Increase in real GDP over time", "Stable prices", "Lower unemployment only"], a: 1 },
+        { q: "A major concern of macroeconomics is:", o: ["Individual product pricing", "Price stability and inflation control", "Single firm efficiency", "Consumer preferences"], a: 1 },
+        { q: "The problem with economic growth can include:", o: ["Lower living standards", "Environmental degradation", "Reduced employment", "Decreased production"], a: 1 },
+        { q: "Stable prices are important because inflation:", o: ["Increases purchasing power", "Creates certainty in business planning", "Causes uncertainty and reduces investment", "Has no economic impact"], a: 2 },
+        { q: "The trade cycle refers to:", o: ["International trade patterns", "Fluctuations in economic activity over time", "Import-export balance", "Currency exchange rates"], a: 1 },
+        { q: "Financial institutions in the circular flow act as:", o: ["Tax collectors", "Intermediaries between savers and investors", "Government agents", "Export facilitators"], a: 1 },
+        { q: "Remittances from abroad are part of:", o: ["Household income", "Government revenue", "Business investment", "Domestic production"], a: 0 },
+        { q: "The primary sector includes:", o: ["Manufacturing", "Services", "Agriculture, mining, and fishing", "Banking"], a: 2 },
+        { q: "Transfer payments are:", o: ["Payment for goods produced", "Payment without productive contribution", "Investment returns", "Export earnings"], a: 1 },
+
+        // PART 2
+        { section: "Part 2: National Income Accounting", q: "GDP measures:", o: ["Total production within a country's borders", "Total income of citizens abroad", "Government spending only", "Household consumption only"], a: 0 },
+        { q: "GNP differs from GDP by:", o: ["Depreciation", "Net Factor Income from Abroad (NFIA)", "Indirect taxes", "Government spending"], a: 1 },
+        { q: "GNP = GDP + ?", o: ["Depreciation", "NFIA", "Subsidies", "Taxes"], a: 1 },
+        { q: "NDP is calculated as:", o: ["GDP + Depreciation", "GDP - Depreciation", "GNP + Depreciation", "GNP - NFIA"], a: 1 },
+        { q: "GDP at Factor Cost = GDP at Market Prices - ? + ?", o: ["Subsidies, Indirect taxes", "Indirect taxes, Subsidies", "Depreciation, NFIA", "NFIA, Depreciation"], a: 1 },
+        { q: "Intermediate goods are:", o: ["Included in GDP calculation", "Excluded from GDP to avoid double counting", "Only consumer goods", "Government purchases"], a: 1 },
+        { q: "The value-added method calculates:", o: ["Only final output", "Addition to value at each production stage", "Government revenue", "Export earnings"], a: 1 },
+        { q: "Real GDP is:", o: ["GDP at current prices", "GDP adjusted for inflation", "GDP plus depreciation", "GDP minus taxes"], a: 1 },
+        { q: "Nominal GDP is:", o: ["GDP adjusted for inflation", "GDP at current market prices", "GDP at constant prices", "GDP minus depreciation"], a: 1 },
+        { q: "If Nominal GDP = 10,000 and Price Index = 125, Real GDP equals:", o: ["12,500", "8,000", "10,000", "9,000"], a: 1 },
+        { q: "GDP deflator is calculated as:", o: ["Real GDP / Nominal GDP × 100", "Nominal GDP / Real GDP × 100", "Nominal GDP - Real GDP", "Real GDP + Nominal GDP"], a: 1 },
+        { q: "Personal Income (PI) includes:", o: ["Only wages", "Factor incomes plus transfer payments", "Government spending", "Corporate profits only"], a: 1 },
+        { q: "Disposable Income (DI) equals:", o: ["PI + Personal Taxes", "PI - Personal Taxes", "NI - Personal Taxes", "GDP - Personal Taxes"], a: 1 },
+        { q: "Per Capita Income is calculated as:", o: ["National Income × Population", "National Income / Population", "GDP × Population", "GDP + Population"], a: 1 },
+        { q: "The three methods of calculating National Income are:", o: ["Output, Income, Expenditure", "Production, Consumption, Investment", "Savings, Investment, Government", "Import, Export, Balance"], a: 0 },
+        { q: "In the expenditure method, GDP = ?", o: ["C + I + G + (X-M)", "C + S + T", "Wages + Rent + Interest + Profit", "Value Added of all sectors"], a: 0 },
+        { q: "In the income method, we sum:", o: ["All expenditures", "All factor incomes (wages, rent, interest, profit)", "All outputs", "All imports and exports"], a: 1 },
+        { q: "Depreciation is also called:", o: ["Capital formation", "Consumption of Fixed Capital (CFC)", "Investment", "Savings"], a: 1 },
+        { q: "Which is NOT included in GDP?", o: ["New car production", "Second-hand car sales", "Government services", "New house construction"], a: 1 },
+        { q: "Transfer payments are:", o: ["Included in GDP", "Excluded from GDP", "Part of investment", "Part of exports"], a: 1 },
+        { q: "Net Indirect Tax (NIT) equals:", o: ["Indirect Taxes + Subsidies", "Indirect Taxes - Subsidies", "Direct Taxes - Subsidies", "Subsidies - Indirect Taxes"], a: 1 },
+        { q: "NNP at Factor Cost is also known as:", o: ["GDP", "GNP", "National Income", "Personal Income"], a: 2 },
+        { q: "Economic growth rate is calculated as:", o: ["(Current GDP - Previous GDP) / Current GDP × 100", "(Current Real GDP - Previous Real GDP) / Previous Real GDP × 100", "Current GDP / Previous GDP", "Nominal GDP / Real GDP × 100"], a: 1 },
+        { q: "If a firm's gross output = 500 and intermediate consumption = 200, value added = ?", o: ["700", "300", "500", "200"], a: 1 },
+        { q: "The tertiary sector includes:", o: ["Agriculture", "Manufacturing", "Services (banking, transport, etc.)", "Mining"], a: 2 },
+        { q: "In calculating GDP, we consider:", o: ["All goods produced", "Only final goods and services", "Only intermediate goods", "Only imports"], a: 1 },
+        { q: "National Income at factor cost excludes:", o: ["Wages", "Rent", "Indirect taxes", "Profits"], a: 2 },
+        { q: "If Real GDP in 2024 = 800 and in 2025 = 880, growth rate = ?", o: ["5%", "10%", "8%", "15%"], a: 1 },
+        { q: "GVAMP stands for:", o: ["Gross Value Added at Market Prices", "Government Value Assessment Method", "General Variable Average Method", "Gross Variable Asset Pricing"], a: 0 },
+        { q: "NDPFC is the same as:", o: ["GDP at market prices", "NDP at Factor Cost", "GNP at market prices", "Personal income"], a: 1 },
+
+        // PART 3
+        { section: "Part 3: Inflation and Unemployment", q: "Inflation is defined as:", o: ["A one-time price increase", "A sustained increase in the general price level", "Decrease in prices", "Stable prices"], a: 1 },
+        { q: "Demand-pull inflation occurs when:", o: ["Production costs rise", "Aggregate demand exceeds supply", "Money supply decreases", "Unemployment rises"], a: 1 },
+        { q: "Cost-push inflation is caused by:", o: ["Excess demand", "Increase in production costs", "Lower taxes", "Higher consumption"], a: 1 },
+        { q: "The Quantity Theory of Money is expressed as:", o: ["MV = PT", "Y = C + I + G", "S = I", "P = MC"], a: 0 },
+        { q: "In MV = PT, M represents:", o: ["Multiplier", "Money supply", "Market value", "Marginal cost"], a: 1 },
+        { q: "In MV = PT, V represents:", o: ["Value", "Velocity of circulation", "Volume", "Variable cost"], a: 1 },
+        { q: "Monetarists believe inflation is caused by:", o: ["High wages", "Excessive growth in money supply", "Low production", "Government spending"], a: 1 },
+        { q: "Unemployment means:", o: ["Everyone has a job", "People willing and able to work cannot find jobs", "Low wages", "High inflation"], a: 1 },
+        { q: "Frictional unemployment occurs due to:", o: ["Economic recession", "Time taken to search for new jobs", "Technological change", "Seasonal factors"], a: 1 },
+        { q: "Structural unemployment is caused by:", o: ["Job searching", "Long-term changes in industry and skill mismatches", "Seasonal changes", "Short-term recession"], a: 1 },
+        { q: "Cyclical unemployment is also called:", o: ["Frictional unemployment", "Structural unemployment", "Demand-deficient unemployment", "Seasonal unemployment"], a: 2 },
+        { q: "Technological unemployment occurs when:", o: ["Workers retire", "New technologies replace workers", "Demand falls", "Seasons change"], a: 1 },
+        { q: "Seasonal unemployment happens in industries like:", o: ["Banking", "Agriculture and tourism", "Manufacturing", "Government services"], a: 1 },
+        { q: "Full employment does NOT mean:", o: ["Natural rate of unemployment exists", "Zero unemployment", "Some frictional unemployment exists", "Some structural unemployment exists"], a: 1 },
+        { q: "The natural rate of unemployment includes:", o: ["Cyclical unemployment", "Frictional and structural unemployment", "Only frictional unemployment", "Demand-deficient unemployment"], a: 1 },
+        { q: "NAIRU stands for:", o: ["National Average Income Rate Unchanged", "Non-Accelerating Inflation Rate of Unemployment", "Net Annual Income Rate Universal", "National Assessment Income Research Unit"], a: 1 },
+        { q: "An inflationary gap occurs when:", o: ["AD < Full employment output", "AD > Full employment output", "AD = Full employment output", "Unemployment is high"], a: 1 },
+        { q: "A deflationary gap occurs when:", o: ["AD exceeds capacity", "AD is below full employment output", "Inflation is high", "AD equals supply"], a: 1 },
+        { q: "To close an inflationary gap, government should:", o: ["Increase spending", "Reduce taxes", "Reduce spending and/or increase taxes", "Increase money supply"], a: 2 },
+        { q: "To close a deflationary gap, government should:", o: ["Reduce spending", "Increase taxes", "Increase spending and/or reduce taxes", "Decrease money supply"], a: 2 },
+        { q: "The Phillips Curve shows the relationship between:", o: ["GDP and inflation", "Inflation and unemployment", "Unemployment and wages", "Money supply and prices"], a: 1 },
+        { q: "The original Phillips Curve suggests:", o: ["High inflation with high unemployment", "Low inflation with high unemployment", "No relationship between inflation and unemployment", "Inflation equals unemployment"], a: 1 },
+        { q: "A shift in the Phillips Curve can be caused by:", o: ["Supply-side shocks", "Changes in expectations", "Structural changes in the economy", "All of the above"], a: 3 },
+        { q: "Consequences of inflation include:", o: ["Stable prices", "Redistribution of income and wealth", "Higher employment", "Lower interest rates"], a: 1 },
+        { q: "Inflation affects the balance of payments by:", o: ["Making exports more competitive", "Making exports less competitive", "No effect on trade", "Increasing imports only"], a: 1 },
+        { q: "A cost of unemployment is:", o: ["Higher GDP", "Loss of output and human capital", "Lower inflation", "More government revenue"], a: 1 },
+        { q: "Social costs of unemployment include:", o: ["Higher tax revenue", "Increased crime and health problems", "Lower government spending", "Higher productivity"], a: 1 },
+        { q: "Wage rigidity can cause unemployment because:", o: ["Wages are too low", "High minimum wages increase labor costs", "Workers are overskilled", "Demand is too high"], a: 1 },
+        { q: "Generous welfare benefits can:", o: ["Increase labor supply", "Reduce incentive to work", "Lower unemployment", "Increase wages"], a: 1 },
+        { q: "Governments can reduce unemployment by:", o: ["Increasing taxes", "Job training and skill development programs", "Reducing public spending", "Increasing interest rates"], a: 1 },
+
+        // PART 4
+        { section: "Part 4: Foreign Exchange Market", q: "The foreign exchange market is where:", o: ["Goods are traded", "Currencies are bought and sold", "Stocks are traded", "Bonds are issued"], a: 1 },
+        { q: "Under a floating exchange rate system:", o: ["Government fixes the rate", "Market forces determine the rate", "Exchange rate never changes", "Only imports affect the rate"], a: 1 },
+        { q: "Exchange rate is determined by:", o: ["Supply only", "Demand only", "Supply and demand for currency", "Government decree only"], a: 2 },
+        { q: "Demand for foreign currency arises from:", o: ["Exports", "Imports and foreign investment", "Foreign tourists in the country", "Domestic production"], a: 1 },
+        { q: "Supply of foreign currency comes from:", o: ["Imports", "Exports and foreign investment inflows", "Domestic consumption", "Government spending"], a: 1 },
+        { q: "There is an _______ relationship between exchange rate and demand for foreign currency:", o: ["Direct", "Inverse", "No", "Proportional"], a: 1 },
+        { q: "There is a _______ relationship between exchange rate and supply of foreign currency:", o: ["Inverse", "Direct", "No", "Negative"], a: 1 },
+        { q: "Exchange rate appreciation means:", o: ["Domestic currency weakens", "Domestic currency strengthens", "Imports become expensive", "Exports become cheaper"], a: 1 },
+        { q: "When a currency appreciates:", o: ["Imports become cheaper", "Imports become more expensive", "No effect on trade", "Exports increase"], a: 0 },
+        { q: "Exchange rate depreciation means:", o: ["Domestic currency strengthens", "Domestic currency weakens", "Imports become cheaper", "No change in currency value"], a: 1 },
+        { q: "When a currency depreciates:", o: ["Exports become more expensive for foreigners", "Exports become cheaper for foreigners", "Imports become cheaper", "No effect on exports"], a: 1 },
+        { q: "If 1 USD = 300 LKR changes to 1 USD = 250 LKR, this is:", o: ["Depreciation of LKR", "Appreciation of LKR", "Devaluation of LKR", "No change"], a: 1 },
+        { q: "If 1 USD = 280 LKR changes to 1 USD = 320 LKR, this is:", o: ["Appreciation of LKR", "Depreciation of LKR", "Appreciation of USD", "Overvaluation of LKR"], a: 1 },
+        { q: "Devaluation differs from depreciation because it:", o: ["Is a market-driven change", "Is a deliberate government action", "Occurs in floating systems", "Makes currency stronger"], a: 1 },
+        { q: "Overvaluation of currency means:", o: ["Currency is weaker than market value", "Currency is kept artificially stronger", "Market determines the rate", "Currency is undervalued"], a: 1 },
+        { q: "A fixed exchange rate system requires:", o: ["No government intervention", "Government to maintain rate using reserves", "Free market forces only", "Constant depreciation"], a: 1 },
+        { q: "Managed floating exchange rate involves:", o: ["Complete government control", "No government intervention", "Government intervention to influence rates", "Fixed rates only"], a: 2 },
+        { q: "Direct quotation expresses exchange rate as:", o: ["Foreign currency per unit of home currency", "Home currency per unit of foreign currency", "Only in USD terms", "Gold standard"], a: 1 },
+        { q: "Indirect quotation expresses exchange rate as:", o: ["Home currency per unit of foreign currency", "Foreign currency per unit of home currency", "Only in LKR terms", "Silver standard"], a: 1 },
+        { q: "Advantages of floating exchange rates include:", o: ["No need for large foreign reserves", "Complete price stability", "Zero uncertainty", "Fixed trade patterns"], a: 0 },
+        { q: "Disadvantages of floating exchange rates include:", o: ["Need for large reserves", "Exchange rate uncertainty", "No automatic adjustment", "Fixed prices"], a: 1 },
+        { q: "Advantages of fixed exchange rates include:", o: ["Automatic adjustment", "Certainty for international trade", "No need for reserves", "Complete flexibility"], a: 1 },
+        { q: "Disadvantages of fixed exchange rates include:", o: ["Too much uncertainty", "Need for large foreign reserves", "Automatic adjustment", "Market efficiency"], a: 1 },
+        { q: "A single currency (like the Euro) advantage is:", o: ["Each country controls its own money supply", "Removal of exchange rate risk within the zone", "Need for currency conversion", "Independent monetary policy"], a: 1 },
+        { q: "A single currency disadvantage is:", o: ["Price transparency", "Loss of independent monetary policy", "Lower transaction costs", "Easier trade"], a: 1 },
+        { q: "Higher domestic interest rates tend to:", o: ["Weaken the currency", "Strengthen the currency by attracting investment", "Have no effect on currency", "Only affect inflation"], a: 1 },
+        { q: "Cross rate calculation is used to find:", o: ["Direct exchange rate", "Rate between two currencies via a third currency", "Interest rates", "Inflation rates"], a: 1 },
+        { q: "If EUR/USD = 1.20 and GBP/USD = 1.40, then EUR/GBP = ?", o: ["1.68", "0.857", "1.20", "1.40"], a: 1 },
+        { q: "Factors causing demand for foreign currency include:", o: ["Domestic consumption", "Payment for imports", "Export earnings", "Domestic investment"], a: 1 },
+        { q: "Exchange rate equilibrium occurs when:", o: ["Demand > Supply", "Demand < Supply", "Demand = Supply", "Government intervenes"], a: 2 },
+
+        // PART 5
+        { section: "Part 5: Balance of Payments", q: "Balance of Payments records:", o: ["Only imports", "Only exports", "All transactions between a country and the rest of the world", "Government budget"], a: 2 },
+        { q: "The three main accounts in BOP are:", o: ["Current, Capital, Financial", "Import, Export, Balance", "Debit, Credit, Balance", "Government, Private, Foreign"], a: 0 },
+        { q: "The current account includes:", o: ["Only trade in goods", "Trade in goods, services, income, and transfers", "Only foreign investment", "Only capital flows"], a: 1 },
+        { q: "Visible trade refers to:", o: ["Trade in services", "Trade in goods", "Income flows", "Capital transfers"], a: 1 },
+        { q: "Invisible trade includes:", o: ["Manufactured goods", "Services, income, and transfers", "Agricultural products", "Raw materials"], a: 1 },
+        { q: "The capital account includes:", o: ["Trade in goods", "Capital transfers and non-produced assets", "Foreign direct investment", "Export earnings"], a: 1 },
+        { q: "The financial account includes:", o: ["Trade in services", "Direct investment, portfolio investment, reserves", "Import payments", "Transfer payments"], a: 1 },
+        { q: "Current account deficit means:", o: ["Exports > Imports", "Imports > Exports", "Balanced trade", "Capital inflow"], a: 1 },
+        { q: "Current account surplus means:", o: ["Imports > Exports", "Exports > Imports", "No trade", "Deficit exists"], a: 1 },
+        { q: "Causes of current account deficit include:", o: ["High exports", "High domestic consumption and low competitiveness", "Strong currency appreciation only", "Low imports"], a: 1 },
+        { q: "Consequences of persistent current account deficit include:", o: ["Foreign reserve accumulation", "Build-up of external debt", "Currency appreciation", "Lower inflation"], a: 1 },
+        { q: "Expenditure-switching policies include:", o: ["Increasing taxes", "Currency depreciation and import restrictions", "Cutting government spending", "Raising interest rates"], a: 1 },
+        { q: "Expenditure-reducing policies include:", o: ["Currency depreciation", "Import tariffs", "Domestic deflation (cutting spending, raising taxes)", "Export subsidies"], a: 2 },
+        { q: "Currency depreciation helps BOP by:", o: ["Making exports expensive", "Making exports cheaper and imports expensive", "Making imports cheaper", "No effect on trade"], a: 1 },
+        { q: "Protectionist measures include:", o: ["Free trade agreements", "Import tariffs and quotas", "Removing all trade barriers", "Currency appreciation"], a: 1 },
+        { q: "Import tariffs are:", o: ["Subsidies on imports", "Taxes on imported goods", "Quotas on exports", "Free trade zones"], a: 1 },
+        { q: "Import quotas are:", o: ["Taxes on imports", "Physical limits on import quantities", "Export restrictions", "Currency controls"], a: 1 },
+        { q: "An embargo is:", o: ["A tax on imports", "A total ban on imports from certain countries", "An export subsidy", "A quota system"], a: 1 },
+        { q: "Export subsidies:", o: ["Tax exports", "Restrict exports", "Provide financial support to exporters", "Ban exports"], a: 2 },
+        { q: "Domestic deflation involves:", o: ["Increasing government spending", "Cutting spending, raising taxes, raising interest rates", "Lowering taxes", "Increasing money supply"], a: 1 },
+        { q: "Higher interest rates help BOP by:", o: ["Reducing exports", "Attracting foreign capital inflows", "Increasing imports", "Weakening currency"], a: 1 },
+        { q: "Lower interest rates tend to:", o: ["Attract foreign investment", "Cause capital outflows", "Strengthen currency", "Improve current account"], a: 1 },
+        { q: "The J-curve effect suggests that after depreciation:", o: ["BOP immediately improves", "BOP initially worsens before improving", "BOP never improves", "BOP remains unchanged"], a: 1 },
+        { q: "Marshall-Lerner condition states depreciation improves BOP if:", o: ["PED of exports + PED of imports < 1", "PED of exports + PED of imports > 1", "PED of exports = PED of imports", "PED is zero"], a: 1 },
+        { q: "Net errors and omissions in BOP account for:", o: ["Deliberate fraud", "Statistical discrepancies and unrecorded transactions", "Government manipulation", "Import duties"], a: 1 },
+        { q: "Foreign direct investment (FDI) is recorded in:", o: ["Current account", "Financial account", "Capital account", "Trade balance"], a: 1 },
+        { q: "Portfolio investment involves:", o: ["Buying physical assets abroad", "Buying financial assets like stocks and bonds", "Setting up factories", "Trade in goods"], a: 1 },
+        { q: "Official reserves are held by:", o: ["Private banks", "Central bank", "Businesses", "Households"], a: 1 },
+        { q: "A positive balancing item indicates:", o: ["Unrecorded net imports", "Unrecorded net exports", "Balanced trade", "Current account deficit"], a: 1 },
+        { q: "BOP equilibrium occurs when:", o: ["Only current account is balanced", "Autonomous credits = autonomous debits over time", "Capital account is zero", "Financial account is zero"], a: 1 }
+    ];
+
+    let score = 0;
+    let completed = 0;
+
+    function initQuiz() {
+        const mount = document.getElementById('quiz-mount');
+        
+        quizData.forEach((data, index) => {
+            if (data.section) {
+                const header = document.createElement('div');
+                header.className = 'section-title';
+                header.innerText = data.section;
+                mount.appendChild(header);
+            }
+
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            card.id = `q-card-${index}`;
+
+            const optionsHtml = data.o.map((opt, oIdx) => `
+                <li class="option-item">
+                    <label class="option-label" data-q="${index}" data-o="${oIdx}">
+                        <input type="radio" name="q-${index}" value="${oIdx}">
+                        <span>${String.fromCharCode(97 + oIdx)}) ${opt}</span>
+                    </label>
+                </li>
+            `).join('');
+
+            card.innerHTML = `
+                <span class="q-num">Question ${index + 1}</span>
+                <div class="question-text">${data.q}</div>
+                <ul class="options-list">${optionsHtml}</ul>
+                <div id="feedback-${index}" class="feedback"></div>
+            `;
+
+            mount.appendChild(card);
+        });
+
+        // Add event listeners to labels
+        document.querySelectorAll('.option-label').forEach(label => {
+            label.addEventListener('click', function(e) {
+                if (e.target.tagName === 'INPUT') return;
+                const qIdx = parseInt(this.dataset.q);
+                const oIdx = parseInt(this.dataset.o);
+                handleChoice(qIdx, oIdx);
+            });
+
+            // Handle direct radio clicks
+            const radio = label.querySelector('input');
+            radio.addEventListener('change', () => {
+                handleChoice(parseInt(label.dataset.q), parseInt(label.dataset.o));
+            });
+        });
+    }
+
+    function handleChoice(qIdx, selectedIdx) {
+        const card = document.getElementById(`q-card-${qIdx}`);
+        if (card.classList.contains('answered')) return;
+
+        const question = quizData[qIdx];
+        const feedback = document.getElementById(`feedback-${qIdx}`);
+        const labels = card.querySelectorAll('.option-label');
+        
+        card.classList.add('answered');
+        completed++;
+
+        const isCorrect = (selectedIdx === question.a);
+        if (isCorrect) score++;
+
+        labels.forEach((label, lIdx) => {
+            label.classList.add('disabled');
+            label.querySelector('input').disabled = true;
+
+            if (lIdx === question.a) {
+                label.classList.add('correct');
+            } else if (lIdx === selectedIdx) {
+                label.classList.add('wrong');
+            }
+        });
+
+        if (isCorrect) {
+            feedback.innerText = "Correct! ✓";
+            feedback.className = "feedback show correct-bg";
+        } else {
+            feedback.innerText = `Incorrect. The correct answer is ${String.fromCharCode(97 + question.a)}.`;
+            feedback.className = "feedback show wrong-bg";
+        }
+
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById('score').innerText = score;
+        document.getElementById('completed').innerText = completed;
+        const percent = (completed / quizData.length) * 100;
+        document.getElementById('progress-fill').style.width = `${percent}%`;
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
